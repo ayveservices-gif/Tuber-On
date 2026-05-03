@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f0f0f">
+    <title>TubeCurate</title>
+    <link rel="stylesheet" href="style.css?v=7">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-header">
+            <h1>TubeCurate</h1>
+            <button class="header-search-btn" onclick="app.switchTab('global-search')" title="Search">
+                <i data-lucide="search"></i>
+            </button>
+        </header>
+
+        <main class="content">
+            <!-- Feed View -->
+            <div id="view-feed" class="view active">
+                <div id="feed-notification" class="feed-notification">
+                    <i data-lucide="bell"></i>
+                    <span id="feed-notification-text">0 new videos uploaded today</span>
+                </div>
+                
+                <div class="empty-state">
+                    <i data-lucide="play-square" class="empty-icon" style="width: 48px; height: 48px;"></i>
+                    <h2>No Videos Yet</h2>
+                    <p>Go to the "Add" tab to import your channels.</p>
+                </div>
+                <div id="feed-container" class="feed-grid" style="display: none;"></div>
+            </div>
+
+            <!-- Global Search View -->
+            <div id="view-global-search" class="view">
+                <div class="view-padding">
+                    <button class="back-btn" onclick="app.switchTab('feed')" style="margin-bottom: 1rem;">
+                        <i data-lucide="arrow-left"></i> Back
+                    </button>
+                    <div class="search-box">
+                        <input type="text" id="global-search-input" placeholder="Search videos, channels, playlists...">
+                        <button class="primary-btn" onclick="app.globalSearch()">Search</button>
+                    </div>
+                    <div id="global-search-results" class="search-results" style="margin-top: 1.5rem;"></div>
+                </div>
+            </div>
+
+            <!-- In-App Channel View -->
+            <div id="view-channel" class="view">
+                <!-- Banner Image -->
+                <div class="channel-banner">
+                    <img id="channel-banner-img" src="https://picsum.photos/1200/300" alt="Banner">
+                </div>
+                
+                <div class="view-padding" style="display: flex; align-items: center; gap: 1rem; position: relative;">
+                    <img id="channel-page-avatar" src="https://picsum.photos/100/100" class="channel-page-avatar" alt="Avatar">
+                    <div style="flex: 1;">
+                        <h2 id="current-channel-title" style="font-size: 1.3rem; margin-bottom: 2px;">Channel Name</h2>
+                        <p class="text-secondary" style="font-size: 0.85rem;" id="channel-subscriber-count">1.2M subscribers</p>
+                    </div>
+                </div>
+                
+                <div class="view-padding" style="padding-top: 0; padding-bottom: 0;">
+                    <button id="channel-subscribe-btn" class="primary-btn" style="width: 100%; margin-bottom: 1rem;" onclick="app.toggleChannelSubscription()">Subscribe</button>
+                </div>
+                
+                <!-- Channel Inner Navigation -->
+                <div class="channel-nav">
+                    <button class="channel-nav-btn active" onclick="app.switchChannelTab('home')" id="c-nav-home">Home</button>
+                    <button class="channel-nav-btn" onclick="app.switchChannelTab('videos')" id="c-nav-videos">Videos</button>
+                    <button class="channel-nav-btn" onclick="app.switchChannelTab('playlists')" id="c-nav-playlists">Playlists</button>
+                    <button class="channel-nav-btn" onclick="app.switchChannelTab('about')" id="c-nav-about">About</button>
+                </div>
+
+                <!-- Channel Inner Views -->
+                <div id="c-view-home" class="channel-inner-view active">
+                    <h3 class="view-padding text-secondary" style="padding-bottom: 0.5rem; font-size: 0.9rem;">Latest Uploads</h3>
+                    <div id="channel-home-container" class="feed-grid"></div>
+                </div>
+                
+                <div id="c-view-videos" class="channel-inner-view">
+                    <div id="channel-videos-container" class="feed-grid"></div>
+                </div>
+                
+                <div id="c-view-playlists" class="channel-inner-view">
+                    <div id="channel-playlists-container" class="search-results view-padding"></div>
+                </div>
+                
+                <div id="c-view-about" class="channel-inner-view">
+                    <div class="view-padding">
+                        <p class="text-secondary">Welcome to the official channel. We post the best content every single day.</p>
+                        <hr class="divider" style="margin: 1rem 0;">
+                        <p class="text-secondary"><strong>Joined:</strong> Jan 1, 2020</p>
+                        <p class="text-secondary"><strong>Views:</strong> 54,321,987</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Video Watch View (Player & Comments) -->
+            <div id="view-watch" class="view">
+                <!-- Video Player -->
+                <div class="watch-player">
+                    <div class="video-wrapper">
+                        <!-- Mock Video iframe -->
+                        <iframe id="watch-iframe" src="" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+                
+                <div class="view-padding" style="padding-bottom: 0;">
+                    <h2 id="watch-title" class="watch-title">Video Title</h2>
+                    <p class="text-secondary" style="font-size: 0.85rem; margin-bottom: 1rem;"><span id="watch-views">1.2M views</span> • <span id="watch-date">2 days ago</span></p>
+                    
+                    <div class="watch-channel-row">
+                        <div class="watch-channel-info" onclick="app.openChannelFromWatch()">
+                            <img id="watch-avatar" src="" alt="avatar">
+                            <div>
+                                <h3 id="watch-channel-name">Channel</h3>
+                                <p class="text-secondary" style="font-size: 0.75rem;">1M subs</p>
+                            </div>
+                        </div>
+                        <button id="watch-subscribe-btn" class="primary-btn" style="border-radius: 20px; padding: 0.5rem 1rem;" onclick="app.toggleWatchSubscription()">Subscribe</button>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="watch-actions">
+                        <button class="watch-action-btn"><i data-lucide="thumbs-up"></i> Like</button>
+                        <button class="watch-action-btn" id="watch-save-btn" onclick="app.saveCurrentVideo()"><i data-lucide="bookmark-plus"></i> Save</button>
+                        <button class="watch-action-btn"><i data-lucide="share-2"></i> Share</button>
+                    </div>
+                </div>
+                
+                <hr class="divider" style="margin: 1rem 0;">
+                
+                <!-- Comments Section -->
+                <div class="view-padding" style="padding-top: 0;">
+                    <h3 style="margin-bottom: 1rem;">Comments <span id="watch-comment-count" class="text-secondary" style="font-size:0.9rem; font-weight:normal;">(0)</span></h3>
+                    
+                    <div class="comment-input-row">
+                        <div class="channel-avatar" style="width: 32px; height: 32px; background-color: #ff4757;"></div>
+                        <input type="text" placeholder="Add a comment..." style="flex:1; background:transparent; border:none; border-bottom:1px solid var(--nav-border); color:white; padding:0.5rem; outline:none;">
+                    </div>
+                    
+                    <div id="comments-container">
+                        <p class="text-secondary">Loading comments...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Channels View -->
+            <div id="view-add" class="view">
+                <div class="view-padding">
+                    <h2>Find Channels by Topic</h2>
+                    <div class="search-box">
+                        <input type="text" id="topic-input" placeholder="e.g. Tech Reviews, Cooking...">
+                        <button class="primary-btn" onclick="app.searchTopic()">Search</button>
+                    </div>
+                    <div id="search-results" class="search-results"></div>
+                    
+                    <hr class="divider">
+
+                    <h2>Paste Direct Links</h2>
+                    <div class="import-box">
+                        <textarea id="channel-input" placeholder="e.g. @MrBeast&#10;https://youtube.com/c/mkbhd" rows="4"></textarea>
+                        <button class="primary-btn" onclick="app.importChannels()">Import List</button>
+                        <p id="import-status" class="status-text"></p>
+                    </div>
+                    
+                    <h3 style="margin-top: 2rem;">Your Subscribed Channels</h3>
+                    <div id="saved-channels-list" class="channel-list"></div>
+                </div>
+            </div>
+
+            <!-- Playlists View -->
+            <div id="view-playlists" class="view">
+                <div class="view-padding">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h2>Your Playlists</h2>
+                        <button class="primary-btn" onclick="app.switchTab('global-search')" style="padding: 0.5rem 1rem; font-size: 0.8rem;">
+                            <i data-lucide="search" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"></i> Find More
+                        </button>
+                    </div>
+                    
+                    <div class="search-box" style="margin-top:1.5rem;">
+                        <input type="text" id="playlist-input" placeholder="Paste Playlist URL or ID...">
+                        <button class="primary-btn" onclick="app.addPlaylistLegacy()">Save Link</button>
+                    </div>
+                    
+                    <div id="saved-playlists-list" class="channel-list" style="margin-top: 1.5rem;"></div>
+                </div>
+            </div>
+            
+            <!-- Playlist Watch View -->
+            <div id="view-playlist-watch" class="view">
+                <div class="view-padding">
+                    <button class="back-btn" onclick="app.switchTab('playlists')">
+                        <i data-lucide="arrow-left"></i> Back to Playlists
+                    </button>
+                    <h2 id="current-playlist-title" style="margin: 1rem 0;">Playlist Videos</h2>
+                </div>
+                <div id="playlist-videos-container" class="feed-grid"></div>
+            </div>
+
+            <!-- Watch Later View -->
+            <div id="view-watch-later" class="view">
+                <div class="view-padding">
+                    <h2>Watch Later</h2>
+                    <div id="watch-later-container">
+                        <p class="text-secondary">Your saved videos will appear here.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <nav class="glass-nav">
+            <button class="nav-btn active" onclick="app.switchTab('feed')" id="nav-feed">
+                <i data-lucide="home"></i>
+                <span>Home</span>
+                <span id="nav-home-badge" class="nav-badge">0</span>
+            </button>
+            <button class="nav-btn" onclick="app.switchTab('add')" id="nav-add">
+                <i data-lucide="plus-circle"></i>
+                <span>Add</span>
+            </button>
+            <button class="nav-btn" onclick="app.switchTab('playlists')" id="nav-playlists">
+                <i data-lucide="list-video"></i>
+                <span>Playlists</span>
+            </button>
+            <button class="nav-btn" onclick="app.switchTab('watch-later')" id="nav-watch-later">
+                <i data-lucide="clock"></i>
+                <span>Saved</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Removed old Video Modal -->
+
+    <script src="app.js?v=7"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
